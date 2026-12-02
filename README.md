@@ -1,3 +1,5 @@
+<img src="docs/plan.jpeg" alt="ALS" width="500" /> \
+\
 /opt/als-platform/ \
 ├── docker-compose.yml \
 ├── Caddyfile \
