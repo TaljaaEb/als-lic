@@ -16,3 +16,10 @@
     ├── proc.py \
     ├── instance_worker.py \
     └── utility_receiver.py \
+
+Drop in replacement for user.py
+
+https://github.com/TaljaaEb/juice_shop_with_banking
+
+Video at "ALS Area Logging Service (Test) https://www.youtube.com/watch?v=OKXuhf7ZXrA
+
