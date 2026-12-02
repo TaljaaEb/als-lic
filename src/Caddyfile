@@ -1,0 +1,17 @@
+{$PLATFORM_DOMAIN} {
+    handle /api/v1/* {
+        reverse_proxy license-server:8000
+    }
+
+    handle /docs* {
+        reverse_proxy license-server:8000
+    }
+
+    handle {
+        reverse_proxy customer-portal:443 {
+            transport http {
+                tls_insecure_skip_verify
+            }
+        }
+    }
+}

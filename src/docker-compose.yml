@@ -1,0 +1,97 @@
+services:
+  license-server:
+    image: python:3.12-slim
+    container_name: als-license-server
+    working_dir: /app
+    command: >
+      sh -c "pip install --no-cache-dir fastapi uvicorn &&
+             uvicorn license_server:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - ./app:/app
+      - als_data:/data
+    environment:
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET}
+      - ALS_DB_PATH=/data/als_platform.db
+    networks:
+      - als_net
+    restart: unless-stopped
+
+  customer-portal:
+    image: python:3.12-slim
+    container_name: als-customer-portal
+    working_dir: /app
+    command: >
+      sh -c "pip install --no-cache-dir flask flask-login &&
+             python user.py"
+    volumes:
+      - ./app:/app
+      - ./certs:/home/user/Desktop/host/certs:ro
+      - als_data:/data
+    environment:
+      - SECRET_KEY=${FLASK_SECRET_KEY}
+      - ALS_APP_ID=${ALS_APP_ID}
+      - ALS_AREA_ID=${ALS_AREA_ID}
+      - ALS_LOG_URL=${ALS_LOG_URL}
+    networks:
+      - als_net
+    restart: unless-stopped
+
+  auth-pairing:
+    image: python:3.12-slim
+    container_name: als-auth-pairing
+    working_dir: /app
+    command: python auth.py
+    volumes:
+      - ./app:/app
+      - ./certs:/home/opc/host/certs:ro
+    ports:
+      - "8443:8443"
+    environment:
+      - AUTH_CERT_PASSWORD=${AUTH_CERT_PASSWORD}
+      - ALS_APP_ID=${ALS_APP_ID}
+      - ALS_AREA_ID=${ALS_AREA_ID}
+      - ALS_LOG_URL=${ALS_LOG_URL}
+    networks:
+      - als_net
+    restart: unless-stopped
+
+  utility-receiver:
+    image: python:3.12-slim
+    container_name: als-utility-receiver
+    working_dir: /app
+    command: python utility_receiver.py
+    volumes:
+      - ./app:/app
+      - ./certs:/home/user/Desktop/host/certs:ro
+    ports:
+      - "8888:8888"
+    environment:
+      - ALS_APP_ID=${ALS_APP_ID}
+      - ALS_AREA_ID=${ALS_AREA_ID}
+      - ALS_LOG_URL=${ALS_LOG_URL}
+    networks:
+      - als_net
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: als-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - als_net
+    restart: unless-stopped
+
+volumes:
+  als_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  als_net:
+    driver: bridge
